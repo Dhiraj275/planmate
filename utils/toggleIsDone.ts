@@ -1,9 +1,8 @@
-import { ref, set } from "firebase/database";
-import { database } from "../firebase/firebase";
 import Task from "../interface/Task";
+import { useTaskManager } from "../TaskManager";
 
-const toggleIsDone = (task: Task, userId: string) => {
-    const taskRef = ref(database, `/users/${userId}/tasks/${task.id}/isDone`);
-    set(taskRef, !task.isDone);
+const toggleIsDone = async (task: Task, userId: string) => {
+    const { toggleTask } = useTaskManager(userId);
+    await toggleTask(task.id, new Date(), !task.isDone);
 }
 export default toggleIsDone

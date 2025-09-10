@@ -1,16 +1,17 @@
 import { Text, TextInput, View } from "react-native";
 
 type TaskInputProps = {
-  value: string;
+  value?: string;
   onChange: (text: string) => void;
+  placeholder?: string;
 };
 
-export const TaskInput = ({ value, onChange }: TaskInputProps) => (
+export const TaskInput = ({ value = "", onChange, placeholder = "" }: TaskInputProps) => (
   <View>
     <Text className="text-gray-100 font-pmedium text-[18px]">What?</Text>
     <TextInput
       value={value}
-      placeholder="Read Book"
+      placeholder={placeholder}
       placeholderTextColor="#CDCDE0"
       onChangeText={onChange}
       className="font-psemibold text-gray-100 text-[16px]"

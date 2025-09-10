@@ -16,7 +16,6 @@ export default function Index() {
             </View>
         );
     }
-
     if (user) {
         SplashScreen.hideAsync();
         return <Redirect href={'home'} />
@@ -42,7 +41,7 @@ export default function Index() {
                     <View style={{ position: "absolute", bottom: 0, width: "100%", left: 14 }}>
                         <TouchableOpacity
                             activeOpacity={0.9}
-                            onPress={()=>router.push('get-started')}
+                            onPress={() => router.push('get-started')}
                             style={{ backgroundColor: "#FF9C01" }}
                             className="h-[40px] flex-row items-center justify-center rounded-xl w-full"
                         >

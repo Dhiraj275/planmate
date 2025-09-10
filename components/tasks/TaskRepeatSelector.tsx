@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 type TaskRepeatSelectorProps = {
   selected: string;
   options: string[];
-  onSelect: (option: string) => void;
+  onSelect: (option: any) => void;
 };
 
 export const TaskRepeatSelector = ({ selected, options, onSelect }: TaskRepeatSelectorProps) => (

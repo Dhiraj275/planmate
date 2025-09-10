@@ -21,7 +21,7 @@ const REPEAT_OPTIONS = ["once", "daily"];
 
 export default function EditTask({ route }: any) {
     const { task } = useLocalSearchParams();
-    const { user } = useContext(GlobalContext)!;
+    const { user, setRefetchTrigger } = useContext(GlobalContext)!;
     const existingTask: Task = task ? JSON.parse(task as string) : null;
     const [taskData, setTaskData] = useState<Task>(existingTask);
     const [date, setDate] = useState(new Date());
@@ -29,6 +29,7 @@ export default function EditTask({ route }: any) {
     const handleUpdate = () => {
         const taskRef = ref(database, `/users/${user?.uid}/tasks/${taskData.id}`);
         set(taskRef, { ...taskData, id: null });
+        setRefetchTrigger(prev => prev + 1)
         router.back();
     };
     // Utility: strip seconds + milliseconds

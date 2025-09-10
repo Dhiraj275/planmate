@@ -1,12 +1,11 @@
 interface Task {
-    id: string | null;
-    uid?: string;
+    id: string;
     title: string;
     startDateTime: number;
     endDateTime: number;
     color: string;
-    repeat: "once" | "daily" | string;
-    isDone: boolean;
+    repeat: "once" | "daily" | "weekly" | "monthly";
+    isDone?: boolean; // Will be removed for daily tasks
 }
 
 export default Task;

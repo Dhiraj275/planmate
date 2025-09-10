@@ -17,18 +17,12 @@ const GlobalProvider = ({ children }: GlobalProviderProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [tasks, setTasks] = useState<Task[] | null>(null)
   const [user, setUser] = useState<User | null>(null);
+  const [refetchTrigger, setRefetchTrigger] = useState<number>(0);
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         const list: Task[] = [];
         setUser({ ...user });
-        onValue(ref(database, `users/${user.uid}/tasks`), (snap) => {
-          var taskRaw = snap.val()
-          for (let id in taskRaw) {
-            list.push({ ...taskRaw[id], id })
-          }
-          setTasks(list)
-        })
       } else {
         setUser(null);
       }
@@ -45,7 +39,9 @@ const GlobalProvider = ({ children }: GlobalProviderProps) => {
         isLoading,
         setUser,
         tasks: tasks,
-        setTasks
+        setTasks,
+        refetchTrigger,
+        setRefetchTrigger
       }}
     >
       {children}

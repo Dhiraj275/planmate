@@ -5,11 +5,13 @@ import Task from "../../interface/Task";
 interface ToDoItemProps {
     task: Task;
     onToggleDone: (task: Task) => void;
+    onOpenModal: () => void;
 }
-const ToDoItem = ({ task, onToggleDone }: ToDoItemProps) => {
+const ToDoItem = ({ task, onToggleDone, onOpenModal }: ToDoItemProps) => {
     return (
-        <View
-            // onPress={onOpenModal}
+        <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={onOpenModal}
             style={{ backgroundColor: task.isDone ? "#363641" : "#1E1E2D" }}
             className="w-full rounded-md border-2 border-[#232533] flex-row overflow-hidden"
         >
@@ -57,7 +59,7 @@ const ToDoItem = ({ task, onToggleDone }: ToDoItemProps) => {
             </View>
             {/* Color bar */}
             <View className="w-[4px] h-full" style={{ backgroundColor: task.color }} />
-        </View>
+        </TouchableOpacity>
     )
 }
 

@@ -6,5 +6,7 @@ export default interface GlobalContextProps {
   isLoading: boolean;
   setUser: Dispatch<SetStateAction<FirebaseUser | null>>;
   tasks: Task[] | null,
-  setTasks: Dispatch<SetStateAction<Task[] | null>>
+  setTasks: Dispatch<SetStateAction<Task[] | null>>,
+  refetchTrigger: number;
+  setRefetchTrigger: Dispatch<SetStateAction<number>>
 }

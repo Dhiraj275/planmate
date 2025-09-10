@@ -1,30 +1,42 @@
+import { router } from "expo-router";
+import { useContext, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useContext, useState } from "react";
-import { GlobalContext } from "../../provider/GlobalProvider";
-import { push, ref } from "firebase/database";
-import { database } from "../../firebase/firebase";
-import { router } from "expo-router";
 import Task from "../../interface/Task";
+import { GlobalContext } from "../../provider/GlobalProvider";
 
-import { TaskHeader } from "../../components/tasks/TaskHeader";
-import { TaskInput } from "../../components/tasks/TaskInput";
+import { TaskButton } from "../../components/tasks/TaskButton";
+import { TaskColorSelector } from "../../components/tasks/TaskColorSelector";
 import { TaskDateTimePicker } from "../../components/tasks/TaskDateTimePicker";
 import { TaskDurationSelector } from "../../components/tasks/TaskDurationSelector";
-import { TaskColorSelector } from "../../components/tasks/TaskColorSelector";
+import { TaskHeader } from "../../components/tasks/TaskHeader";
+import { TaskInput } from "../../components/tasks/TaskInput";
 import { TaskRepeatSelector } from "../../components/tasks/TaskRepeatSelector";
-import { TaskButton } from "../../components/tasks/TaskButton";
+import { useTaskManager } from "../../TaskManager";
+const placeHolders = [
+  "Read a book",
+  "Watch a movie",
+  "Go for a walk",
+  "Meditation",
+  "Write journal",
+  "Cook dinner",
+  "Practice coding",
+  "Exercise at gym",
+  "Call a friend",
+  "Plan next day"
+];
 
 const TASK_COLORS = ["#3B82F6", "#22C55E", "#EAB308", "#EF4444", "#8B5CF6", "#EC4899", "#06B6D4", "#F97316", "#14B8A6", "#A855F7"];
 const DURATION_OPTIONS = [1, 5, 15, 30, 45, 60];
 const REPEAT_OPTIONS = ["once", "daily"];
 
 export default function CreateTask() {
-  const { user } = useContext(GlobalContext)!;
+  const { user, setRefetchTrigger } = useContext(GlobalContext)!;
   const [date, setDate] = useState(new Date());
   const [duration, setDuration] = useState(1);
+  const [placeholder, setPlaceholder] = useState("Read a book")
   const [taskData, setTaskData] = useState<Task>({
-    id: null,
+    id: '',
     title: "",
     startDateTime: date.getTime(),
     endDateTime: date.getTime() + 60_000,
@@ -33,12 +45,20 @@ export default function CreateTask() {
     isDone: false,
   });
 
-  const handleSubmit = () => {
-    const task = { ...taskData };
-    const databaseTaskRef = ref(database, `users/${user?.uid}/tasks`);
-    push(databaseTaskRef, task);
-    router.replace("home");
+  const handleSubmit = async () => {
+    const task = { ...taskData, title: taskData.title == "" ? placeholder : taskData.title };
+    if (!user?.uid) return
+    const { createTask } = useTaskManager(user.uid)
+    console.log(await createTask(task));
+    setRefetchTrigger((prev) => prev + 1)
+    router.back();
   };
+  useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * placeHolders.length)
+    setPlaceholder(placeHolders[randomIndex])
+    // setTaskData((prev)=>({...prev, title: placeHolders[randomIndex]}))
+  }
+    , [])
   // Utility: strip seconds + milliseconds
   const stripToMinutes = (d: Date) => {
     const clean = new Date(d);
@@ -97,7 +117,7 @@ export default function CreateTask() {
     <SafeAreaView className="bg-secondary flex-1 px-4" >
       <TaskHeader title="New" />
       <ScrollView className="flex-1">
-        <TaskInput value={taskData.title} onChange={(title) => setTaskData({ ...taskData, title })} />
+        <TaskInput value={taskData.title} placeholder={placeholder} onChange={(title) => setTaskData({ ...taskData, title })} />
         <TaskDateTimePicker date={date} onTimeChange={handleTimeChange} onDateChange={handleDateChange} />
         <TaskDurationSelector selected={duration} options={DURATION_OPTIONS} onSelect={setDuration} />
         <TaskColorSelector colors={TASK_COLORS} selected={taskData.color} onSelect={(color) => setTaskData({ ...taskData, color })} />

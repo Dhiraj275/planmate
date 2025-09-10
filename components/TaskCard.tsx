@@ -4,14 +4,16 @@ import { Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Task from "../interface/Task";
 import { getTimeGap, parseStartTime } from "../utils/timeUtils";
+import isTodayOrFuture from "../utils/isTodayOrFuture";
 
 interface TaskCardProps {
     task: Task;
     onToggleDone: (task: Task) => void;
     onOpenModal: () => void;
+    selectedDate: Date;
 }
 
-const TaskCard = ({ task, onToggleDone, onOpenModal }: TaskCardProps) => {
+const TaskCard = ({ task, onToggleDone, onOpenModal, selectedDate }: TaskCardProps) => {
     return (
         <TouchableOpacity
             activeOpacity={0.8}
@@ -58,16 +60,16 @@ const TaskCard = ({ task, onToggleDone, onOpenModal }: TaskCardProps) => {
 
                     <TouchableOpacity
                         activeOpacity={0.8}
-                        onPress={() =>onToggleDone(task)}
+                        onPress={() => onToggleDone(task)}
                         className={`flex-row`}
                     >
-                        <View className="w-[20px] h-[20px] items-center justify-center rounded-md border-primary border-[2px]">
+                        <View style={{ borderColor: isTodayOrFuture(selectedDate) ? "#FF9C01" : "#363641" }} className="w-[25px] h-[25px] items-center justify-center rounded-md border-[2px]">
                             {task.isDone && <Ionicons name="checkmark-sharp" size={16} color="#FF9C01" />}
                         </View>
                     </TouchableOpacity>
-                </View>
-            </View>
-        </TouchableOpacity>
+                </View >
+            </View >
+        </TouchableOpacity >
     );
 };
 
