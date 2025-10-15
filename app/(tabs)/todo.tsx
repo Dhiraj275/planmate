@@ -24,7 +24,6 @@ const ToDo = () => {
 
     // start listening
     const unsubscribe = fetchToDo(user.uid, (fetchedTasks) => {
-      console.log('render')
       const notDoneTask = fetchedTasks.filter((item) => !item.isDone)
       const doneTask = fetchedTasks.filter((item) => item.isDone)
       setPendingTask(notDoneTask);

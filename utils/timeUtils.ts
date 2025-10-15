@@ -39,3 +39,9 @@ export const parseDate = (startDateTime: Date): string => {
     const date = new Date(startDateTime);
     return date.toLocaleDateString();
 };
+
+export const stripToMinutes = (d: Date) => {
+    const clean = new Date(d);
+    clean.setSeconds(0, 0); // remove seconds + ms
+    return clean;
+};

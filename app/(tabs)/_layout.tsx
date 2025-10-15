@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router'
-import { Image, Text, View } from 'react-native'
+import { Image, ImageSourcePropType, Text, View } from 'react-native'
 import { icons } from "../../constants"
-const TabIcon = ({ icon, color, focused, name }) => {
+const TabIcon = ({ icon, color, focused, name }: { icon: ImageSourcePropType, color: string, focused: boolean, name: string }) => {
   return (
     <View className="flex-1 w-full items-center content-center">
       <Image

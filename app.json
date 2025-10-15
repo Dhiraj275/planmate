@@ -14,13 +14,18 @@
       "backgroundColor": "#161622"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dhirajcodes.planmate",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "package": "com.dhirajcodes.planmate",
       "edgeToEdgeEnabled": true
     },
     "web": {
@@ -29,6 +34,13 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6ed247c3-bc52-4885-8017-092ee47d0872"
+      }
+    },
+    "owner": "dhirajcodes"
   }
 }

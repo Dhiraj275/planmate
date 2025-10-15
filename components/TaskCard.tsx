@@ -5,19 +5,21 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import Task from "../interface/Task";
 import { getTimeGap, parseStartTime } from "../utils/timeUtils";
 import isTodayOrFuture from "../utils/isTodayOrFuture";
+import { memo } from "react";
 
 interface TaskCardProps {
     task: Task;
     onToggleDone: (task: Task) => void;
-    onOpenModal: () => void;
+    onOpenModal: (item: Task) => void;
     selectedDate: Date;
 }
 
 const TaskCard = ({ task, onToggleDone, onOpenModal, selectedDate }: TaskCardProps) => {
+
     return (
         <TouchableOpacity
             activeOpacity={0.8}
-            onPress={onOpenModal}
+            onPress={() => onOpenModal(task)}
             style={{ backgroundColor: task.isDone ? "#363641" : "#1E1E2D" }}
             className="w-full rounded-md border-2 border-[#232533] flex-row overflow-hidden h-[100px]"
         >
@@ -73,4 +75,4 @@ const TaskCard = ({ task, onToggleDone, onOpenModal, selectedDate }: TaskCardPro
     );
 };
 
-export default TaskCard;
+export default memo(TaskCard);

@@ -1,13 +1,13 @@
-import { useState, Dispatch, SetStateAction } from "react";
+import { router } from "expo-router";
+import { signInAnonymously } from "firebase/auth";
+import { Dispatch, lazy, SetStateAction, Suspense, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import DateTimePicker, { AndroidNativeProps, IOSNativeProps } from "@react-native-community/datetimepicker";
+import TimePickerLoader from "../components/time-picker/TimePickerLoader";
+import { auth } from "../firebase/firebase";
 import Task from "../interface/Task";
-import { signInAnonymously } from "firebase/auth";
-import { auth, database } from "../firebase/firebase";
-import { push, ref, set } from "firebase/database";
-import { router } from "expo-router";
-
+import { useTaskManager } from "../TaskManager";
+const TimePicker = lazy(() => import('../components/time-picker'));
 type OnBoardingStepsProps = {
   step: number;
   setStep: Dispatch<SetStateAction<number>>;
@@ -31,24 +31,24 @@ const OnBoardingSteps = ({
       endDateTime: new Date(wakeTime).getTime() + 1 * 60 * 1000,
       startDateTime: new Date(wakeTime).getTime(),
       isDone: false,
-      id: null,
+      id: "",
       title: "Wake Up",
       repeat: "daily",
     }
     const sleepTask: Task = {
-      color: "#A855F7",
+      color: "#EC4899",
       endDateTime: new Date(sleepTime).getTime() + 1 * 60 * 1000,
       startDateTime: new Date(sleepTime).getTime(),
       isDone: false,
-      id: null,
+      id: "",
       title: "Go to Sleep",
       repeat: "daily",
     }
     signInAnonymously(auth).then((result) => {
       const user = result.user;
-      const databaseTaskRef = ref(database, `users/${user.uid}/tasks`);
-      push(databaseTaskRef, wakeUpTask);
-      push(databaseTaskRef, sleepTask);
+      const taskManager = useTaskManager(user.uid);
+      taskManager.createTask(wakeUpTask);
+      taskManager.createTask(sleepTask);
       router.replace("home")
     })
 
@@ -60,9 +60,9 @@ const OnBoardingSteps = ({
           <OnBoardingScreen
             title="When do you usually"
             highlight="Wake up"
-            value={wakeTime}
+            defaultValue={'8:00 AM'}
             onChange={setWakeTime}
-            onContinue={() => setStep(2)}
+            onContinue={() => { setStep(2) }}
           />
         );
       case 2:
@@ -70,9 +70,10 @@ const OnBoardingSteps = ({
           <OnBoardingScreen
             title="When do you usually"
             highlight="Sleep"
-            value={sleepTime}
+            defaultValue={"10:00 PM"}
             onChange={setSleepTime}
             onContinue={handleContinue}
+            accent="#EC4899"
           />
         );
       default:
@@ -86,15 +87,17 @@ const OnBoardingSteps = ({
 type OnBoardingScreenProps = {
   title: string;
   highlight: string;
-  value: Date;
+  defaultValue: string;
   onChange: (date: Date) => void;
   onContinue: () => void;
+  accent?: string
 };
 
 const OnBoardingScreen = ({
   title,
   highlight,
-  value,
+  defaultValue,
+  accent = "#FF9C01",
   onChange,
   onContinue,
 }: OnBoardingScreenProps) => {
@@ -103,27 +106,23 @@ const OnBoardingScreen = ({
       <View className="my-5">
         <Text className="text-4xl text-white font-pbold capitalize leading-[40px]">
           {title} {""}
-          <Text className="text-primary">{highlight}</Text>?
+          <Text style={{ color: accent }}>{highlight}</Text>?
         </Text>
       </View>
 
-      <View className="absolute h-[90vh] w-[100vw] top-0 items-center justify-center">
-        <DateTimePicker
-          value={value}
-          mode="time"
-          display="spinner"
-          themeVariant="dark"
-          onChange={(_, selectedDate) => {
-            if (selectedDate) onChange(selectedDate);
-          }}
-        />
+      <View className="h-[90vh] w-[100vw] absolute top-[50%]">
+        <View className="-translate-y-[50%]">
+          <Suspense fallback={<TimePickerLoader handleTimeChange={onChange} accent={accent} />}>
+            <TimePicker defaultValue={defaultValue} handleTimeChange={onChange} accent={accent} />
+          </Suspense>
+        </View>
       </View>
 
       <View className="absolute bottom-5 left-4 right-4">
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={onContinue}
-          className="h-[50px] flex-row items-center justify-center rounded-xl bg-primary"
+          className="h-[50px] flex-row items-center justify-center rounded-xl" style={{ backgroundColor: accent }}
         >
           <Text className="text-[16px] text-secondary font-pbold">
             Continue

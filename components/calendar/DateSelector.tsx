@@ -1,19 +1,19 @@
-import { useState } from "react";
-import { Colors } from "../../constants/Colors";
-import { Modal, Platform, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
+import { memo, useEffect, useState } from "react";
+import { Modal, Text, TouchableOpacity, View } from "react-native";
+import { DateData } from "react-native-calendars";
+import { Colors } from "../../constants/Colors";
+import DatePicker from "../date-picker";
 interface DateSelectorProps {
     selectedDate: Date;
     onDateSelect: (date: Date) => void;
 }
 
-export function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) {
+export const DateSelector = memo(function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) {
     const [showPicker, setShowPicker] = useState(false);
-
+    const [tempSelectedDate, setTempSelectedDate] = useState<Date>(selectedDate)
     const today = new Date();
     const dates: Date[] = [];
-
     // Get Sunday (start of week) based on selectedDate
     const firstDay = new Date(selectedDate);
     firstDay.setDate(selectedDate.getDate() - selectedDate.getDay());
@@ -24,6 +24,10 @@ export function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) 
         date.setDate(firstDay.getDate() + i);
         dates.push(date);
     }
+
+    useEffect(() => {
+        setTempSelectedDate(selectedDate)
+    }, [selectedDate])
 
     const formatDate = (date: Date) => {
         const day = date.getDate();
@@ -40,10 +44,13 @@ export function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) 
     };
     const month = selectedDate.toLocaleString("default", { month: "long" });
     const year = selectedDate.getFullYear();
-    const onChange = (_: any, date?: Date) => {
+    const handleDateChange = (date: DateData) => {
+        setTempSelectedDate(new Date(date.timestamp));
+    }
+    const handleConfirm = () => {
+        onDateSelect(tempSelectedDate);
         setShowPicker(false);
-        if (date) onDateSelect(date);
-    };
+    }
     return (
         <View>
             <View className="flex-row justify-between mt-2 mb-4">
@@ -56,32 +63,33 @@ export function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) 
                     <TouchableOpacity onPress={() => setShowPicker(true)}>
                         <Ionicons name="calendar-outline" size={28} color="#FF9C01" />
                     </TouchableOpacity>
-
-                    {/* iOS custom modal picker */}
-                    {Platform.OS === "ios" && (
-                        <Modal visible={showPicker} transparent animationType="slide" onRequestClose={() => setShowPicker(false)}>
-                            <TouchableOpacity activeOpacity={1} onPress={() => setShowPicker(false)} className="flex-1 justify-end bg-black/60">
-                                <TouchableOpacity onPress={() => { }} activeOpacity={1} className="bg-secondary p-4 rounded-t-lg">
-                                    <TouchableOpacity
-                                        className="self-end mb-2"
-                                        onPress={() => setShowPicker(false)}
-                                    >
-                                        <Text className="text-[#FF9C01] font-pmedium text-lg">Done</Text>
-                                    </TouchableOpacity>
-                                    <View className="justify-center items-center">
-                                        <DateTimePicker
-                                            value={selectedDate}
-                                            mode="date"
-                                            accentColor="#FF9C01"
-                                            display="inline"
-                                            onChange={onChange}
-                                            style={{ backgroundColor: "#161622" }}
-                                        />
+                    <Modal
+                        animationType="none"
+                        visible={showPicker}
+                        transparent={true}
+                        className="flex-1 justify-center items-center relative"
+                    >
+                        
+                        <TouchableOpacity onPress={() => setShowPicker(false)} activeOpacity={1} style={{ backgroundColor: "#0009" }} className="flex-1 justify-center px-10">
+                            <TouchableOpacity activeOpacity={1} onPress={() => { }} >
+                                <View className="bg-secondary rounded-lg py-2 h-[420px]">
+                                    <DatePicker date={tempSelectedDate} handleDateChange={handleDateChange} />
+                                    <View className="flex-row justify-end gap-x-[10px] mt-2 mb-2 absolute bottom-0 right-0">
+                                        <TouchableOpacity className="p-4" activeOpacity={0.8} onPress={() => { setShowPicker(false); setTempSelectedDate(selectedDate) }}>
+                                            <Text className="text-white/50 font-pregular text-[18px]">
+                                                Cancel
+                                            </Text>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity className="p-4" activeOpacity={0.8} onPress={handleConfirm}>
+                                            <Text className="text-primary font-psemibold text-[18px]">
+                                                OK
+                                            </Text>
+                                        </TouchableOpacity>
                                     </View>
-                                </TouchableOpacity>
+                                </View>
                             </TouchableOpacity>
-                        </Modal>
-                    )}
+                        </TouchableOpacity>
+                    </Modal>
                 </View>
             </View>
             <View className="flex-row justify-between bg-secondary pb-4">
@@ -107,6 +115,6 @@ export function DateSelector({ selectedDate, onDateSelect }: DateSelectorProps) 
                     );
                 })}
             </View>
-        </View>
+        </View >
     );
-}
+})

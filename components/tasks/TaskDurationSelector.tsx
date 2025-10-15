@@ -1,26 +1,25 @@
+import { useContext } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
+import { TaskContext } from "../../provider/TaskProvider";
 
-type TaskDurationSelectorProps = {
-  selected: number;
-  options: number[];
-  onSelect: (minutes: number) => void;
-};
+const DURATION_OPTIONS = [1, 5, 15, 30, 45, 60];
 
-export const TaskDurationSelector = ({ selected, options, onSelect }: TaskDurationSelectorProps) => (
-  <View className="mt-4">
+export const TaskDurationSelector = () => {
+  const { duration, handleDurationChange, taskData } = useContext(TaskContext)!;
+  return (<View className="mt-4">
     <Text className="text-gray-50 font-pmedium text-[18px]">How Long?</Text>
     <View className="flex-row py-1 rounded-md mt-2 bg-secondary-200 justify-evenly">
-      {options.map((minutes) => (
+      {DURATION_OPTIONS.map((minutes) => (
         <TouchableOpacity
           key={minutes}
-          onPress={() => onSelect(minutes)}
+          onPress={() => handleDurationChange(minutes)}
           style={{
-            backgroundColor: selected === minutes ? "#FF9C01" : "transparent",
+            backgroundColor: duration.duration === minutes ? taskData.task.color : "transparent",
           }}
           className="justify-center items-center rounded-md w-[55px] h-[55px]"
         >
           <Text
-            style={{ color: selected === minutes ? "#161622" : "#CDCDE0" }}
+            style={{ color: duration.duration === minutes ? "#161622" : "#CDCDE0" }}
             className="font-pbold text-[18px]"
           >
             {minutes}m
@@ -28,5 +27,5 @@ export const TaskDurationSelector = ({ selected, options, onSelect }: TaskDurati
         </TouchableOpacity>
       ))}
     </View>
-  </View>
-);
+  </View>)
+};
