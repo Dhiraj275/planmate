@@ -7,6 +7,7 @@ A simple and intuitive daily planner app built with React Native and Expo.
 
 * [About The App](#about-the-app)
 * [Screenshots](#screenshots)
+* [Download](#download)
 * [Technologies](#technologies)
 * [Setup](#setup)
 * [Approach](#approach)
@@ -27,7 +28,10 @@ Built using **React Native** and **Expo**, it supports both **iOS and Android** 
 * 💾 Sync and store your data securely with Firebase
 
 ## Screenshots
+<img src="https://i.ibb.co/zVQjTK8G/Plan-Mate.png" alt="Plan-Mate" border="0">
 
+## Download
+[ <img src="https://s1.ax1x.com/2023/01/12/pSu1a36.png" alt="Get it on GitHub" height="80">](https://github.com/Dhiraj275/planmate/releases)
 
 
 ## Technologies
